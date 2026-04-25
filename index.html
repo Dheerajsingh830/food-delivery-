@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>QuickBite-by Dheeraj — Premium Food Delivery</title>
+<link rel="stylesheet" href="style.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER / SPLASH SCREEN -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo">Quickbite<span>-by Dheeraj</span></div>
+    <div class="loader-emoji" id="loaderEmoji">🍕</div>
+    <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+    <div class="loader-text" id="loaderText">Firing up the kitchen...</div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast"></div>
+
+<!-- CART SIDEBAR -->
+<div id="cartOverlay"></div>
+<div id="cartSidebar">
+  <div class="cart-header">
+    <h3>🛒 Your Order</h3>
+    <button id="cartClose">✕</button>
+  </div>
+  <div id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-subtotal">
+      <span>Subtotal</span><span id="cartSubtotal">₹0</span>
+    </div>
+    <div class="cart-subtotal">
+      <span>Delivery Fee</span><span>₹49</span>
+    </div>
+    <div class="cart-subtotal" style="font-weight:800;font-size:1.1rem;border-top:1px solid rgba(255,255,255,.1);padding-top:.8rem;margin-top:.5rem">
+      <span>Total</span><span id="cartTotal">₹49</span>
+    </div>
+    <button class="btn-primary" id="checkoutBtn" style="width:100%;margin-top:1.2rem;justify-content:center">
+      <span>Proceed to Checkout →</span>
+    </button>
+  </div>
+  <div class="cart-empty" id="cartEmpty">
+    <div style="font-size:4rem">🍽️</div>
+    <p>Your cart is empty</p>
+    <small>Add something delicious!</small>
+  </div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div id="searchOverlay">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search dishes, restaurants..."/>
+    <button id="searchClose">✕</button>
+  </div>
+  <div id="searchResults"></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a class="logo" href="index.html">QuickBite<span>-by Dheeraj</span></a>
+  <ul class="nav-links">
+    <li><a href="#categories" class="nav-link">Menu</a></li>
+    <li><a href="#featured" class="nav-link">Dishes</a></li>
+    <li><a href="#restaurants" class="nav-link">Restaurants</a></li>
+    <li><a href="#offers" class="nav-link">Offers</a></li>
+    <li><a href="#contact" class="nav-link">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-icon-btn" id="searchBtn" title="Search">🔍</button>
+    <button class="nav-icon-btn cart-trigger" id="navCartBtn" title="Cart">
+      🛒 <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <button class="nav-cta" onclick="showToast('🎉 Welcome! Sign up for 50% off your first order!')">Sign In</button>
+  </div>
+  <button class="hamburger" id="hamburger">☰</button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#categories" onclick="closeMobileNav()">Menu</a>
+  <a href="#featured" onclick="closeMobileNav()">Dishes</a>
+  <a href="#restaurants" onclick="closeMobileNav()">Restaurants</a>
+  <a href="#offers" onclick="closeMobileNav()">Offers</a>
+  <a href="#contact" onclick="closeMobileNav()">Contact</a>
+</div>
+
+<!-- ===================== HERO ===================== -->
+<section id="hero">
+  <canvas id="particleCanvas"></canvas>
+  <div class="mesh"></div>
+  <div class="grid-lines"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span> 
+      <span id="liveCount">1,247</span> people ordering right now
+    </div>
+    <h1 class="hero-title">
+      Food That<br>
+      <span class="grad" id="rotatingWord">Hits Different</span><br>
+      <span class="hero-sub-word">Delivered in 30 min</span>
+    </h1>
+    <p class="hero-desc">QuickBite connects you with 500+ premium restaurants. Fresh, hot, and at your door before you finish the next episode.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">
+        <span>🚀 Explore Menu</span>
+      </button>
+      <button class="btn-outline" id="watchBtn">▶ See How It Works</button>
+    </div>
+    <div class="hero-trust">
+      <div class="trust-item">✅ Free delivery on first 3 orders</div>
+      <div class="trust-item">⚡ Avg. 22-min delivery</div>
+      <div class="trust-item">🔒 Secure payments</div>
+    </div>
+  </div>
+
+  <!-- 3D HERO CARD -->
+  <div class="hero-visual">
+    <div class="food-3d-scene" id="foodScene">
+      <div class="food-card-3d" id="foodCard3d">
+        <div class="card-glow"></div>
+        <span class="food-emoji-big" id="heroEmoji">🍕</span>
+        <div class="food-label" id="heroLabel">Margherita Supreme</div>
+        <div class="food-meta" id="heroMeta">Italian Wood-Fired · Large</div>
+        <div class="rating-row">
+          <span class="stars">★★★★★</span>
+          <span class="rating-text">4.9 (2.1k reviews)</span>
+        </div>
+        <div class="price-row">
+          <span class="price" id="heroPrice">₹349</span>
+          <button class="add-btn" id="heroAddBtn">+</button>
+        </div>
+        <div class="card-dots">
+          <span class="dot active" data-idx="0"></span>
+          <span class="dot" data-idx="1"></span>
+          <span class="dot" data-idx="2"></span>
+          <span class="dot" data-idx="3"></span>
+          <span class="dot" data-idx="4"></span>
+        </div>
+      </div>
+      <div class="mini-float left">
+        <span class="mini-icon">⚡</span>
+        <div><div class="mini-title">Lightning Fast</div><div class="mini-sub">Avg. 22 min</div></div>
+      </div>
+      <div class="mini-float bottom">
+        <span class="mini-icon">🏆</span>
+        <div><div class="mini-title">#1 Rated App</div><div class="mini-sub">4.8★ App Store</div></div>
+      </div>
+      <div class="mini-float right-top">
+        <span class="mini-icon">🎁</span>
+        <div><div class="mini-title">50% OFF</div><div class="mini-sub">First order</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stat"><div class="stat-num" data-target="500" data-suffix="+">0</div><div class="stat-label">Restaurants</div></div>
+  <div class="stat"><div class="stat-num" data-target="2" data-suffix="M+">0</div><div class="stat-label">Happy Orders</div></div>
+  <div class="stat"><div class="stat-num" data-target="200" data-suffix="+">0</div><div class="stat-label">Cities</div></div>
+  <div class="stat"><div class="stat-num" data-target="22" data-suffix=" min">0</div><div class="stat-label">Avg. Delivery</div></div>
+  <div class="stat"><div class="stat-num" data-target="98" data-suffix="%">0</div><div class="stat-label">Satisfaction Rate</div></div>
+</div>
+
+<!-- ===================== CATEGORIES ===================== -->
+<section id="categories">
+  <div class="section-header">
+    <p class="section-tag reveal">Browse by Craving</p>
+    <h2 class="section-title reveal">What Are You <span class="accent">Hungry</span> For?</h2>
+    <p class="section-desc reveal">From street food to fine dining — we've got every craving covered.</p>
+  </div>
+  <div class="cat-grid stagger" id="catGrid"></div>
+</section>
+
+<!-- ===================== FEATURED DISHES ===================== -->
+<section id="featured">
+  <div class="section-header">
+    <p class="section-tag reveal">Chef's Picks</p>
+    <h2 class="section-title reveal">Today's <span class="accent">Hot</span> Dishes</h2>
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-tab active" data-cat="all">All</button>
+      <button class="filter-tab" data-cat="pizza">Pizza</button>
+      <button class="filter-tab" data-cat="burger">Burgers</button>
+      <button class="filter-tab" data-cat="asian">Asian</button>
+      <button class="filter-tab" data-cat="indian">Indian</button>
+      <button class="filter-tab" data-cat="healthy">Healthy</button>
+      <button class="filter-tab" data-cat="dessert">Desserts</button>
+    </div>
+  </div>
+  <div class="dishes-grid" id="dishesGrid"></div>
+  <div style="text-align:center;margin-top:3rem">
+    <button class="btn-outline" id="loadMoreBtn">Load More Dishes ↓</button>
+  </div>
+</section>
+
+<!-- ===================== RESTAURANTS ===================== -->
+<section id="restaurants">
+  <div class="section-header">
+    <p class="section-tag reveal">Top Picks</p>
+    <h2 class="section-title reveal">Trending <span class="accent">Restaurants</span></h2>
+    <p class="section-desc reveal">Handpicked for quality, speed, and taste.</p>
+  </div>
+  <div class="restaurants-grid stagger" id="restaurantsGrid"></div>
+</section>
+
+<!-- ===================== PROMO BANNER ===================== -->
+<section id="offers">
+  <div class="promo-grid">
+    <div class="promo-card big-promo reveal">
+      <div class="promo-bg-emoji">🎉</div>
+      <p class="section-tag">New User Deal</p>
+      <h2 class="promo-title">Get <span>50% OFF</span><br>Your First 3 Orders</h2>
+      <p>Use code <strong class="code-chip">FIRST50</strong> at checkout</p>
+      <button class="btn-primary" onclick="copyCode('FIRST50')"><span>📋 Copy Code</span></button>
+    </div>
+    <div class="promo-card small-promo reveal" style="animation-delay:.15s">
+      <div class="promo-bg-emoji">🚀</div>
+      <p class="section-tag">Weekend Special</p>
+      <h3>Free Delivery<br>All Weekend</h3>
+      <p>No minimum order required</p>
+      <button class="btn-outline" onclick="copyCode('FREEDEL')">Use FREEDEL</button>
+    </div>
+    <div class="promo-card small-promo reveal" style="animation-delay:.3s">
+      <div class="promo-bg-emoji">🍕</div>
+      <p class="section-tag">Pizza Lovers</p>
+      <h3>Buy 2 Get<br>1 Free Pizza</h3>
+      <p>Every Friday & Saturday</p>
+      <button class="btn-outline" onclick="copyCode('PIZZA3')">Use PIZZA3</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HOW IT WORKS ===================== -->
+<section id="how">
+  <div class="section-header">
+    <p class="section-tag reveal">Simple Process</p>
+    <h2 class="section-title reveal">Order in <span class="accent">3 Easy</span> Steps</h2>
+  </div>
+  <div class="how-timeline">
+    <div class="timeline-line"></div>
+    <div class="how-card reveal" style="animation-delay:0s" data-step="01">
+      <div class="how-icon" style="--step-a:#FF3B2F;--step-b:#FF7A00">📍</div>
+      <h3>Set Your Location</h3>
+      <p>Drop your pin or auto-detect. We'll show the best restaurants near you, live and ready to deliver.</p>
+    </div>
+    <div class="how-card reveal" style="animation-delay:.15s" data-step="02">
+      <div class="how-icon" style="--step-a:#FFD700;--step-b:#A8FF3E">🛒</div>
+      <h3>Pick Your Meal</h3>
+      <p>Browse menus, customize toppings & portions, and add everything to your cart in seconds.</p>
+    </div>
+    <div class="how-card reveal" style="animation-delay:.3s" data-step="03">
+      <div class="how-icon" style="--step-a:#00E5CC;--step-b:#8B5CF6">🏍️</div>
+      <h3>Sit Back & Enjoy</h3>
+      <p>Track your rider live on the map. Hot, fresh food arrives at your door in record time — guaranteed.</p>
+    </div>
+    <div class="how-card reveal" style="animation-delay:.45s" data-step="04">
+      <div class="how-icon" style="--step-a:#FF3B2F;--step-b:#8B5CF6">⭐</div>
+      <h3>Rate & Repeat</h3>
+      <p>Loved it? Leave a review and earn QuickCoins for discounts on your next order. It's a delicious cycle.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LIVE TRACKER DEMO ===================== -->
+<section id="tracker">
+  <div class="section-header">
+    <p class="section-tag reveal">Real-Time</p>
+    <h2 class="section-title reveal">Live Order <span class="accent">Tracking</span></h2>
+  </div>
+  <div class="tracker-demo reveal">
+    <div class="tracker-map">
+      <div class="map-bg"></div>
+      <div class="map-route"></div>
+      <div class="rider-dot" id="riderDot">🏍️</div>
+      <div class="dest-dot">🏠</div>
+      <div class="rest-dot">🍕</div>
+    </div>
+    <div class="tracker-info">
+      <div class="tracker-steps">
+        <div class="tracker-step done" id="ts1"><span class="ts-icon">✅</span><div><strong>Order Placed</strong><small>Your order is confirmed</small></div></div>
+        <div class="tracker-step done" id="ts2"><span class="ts-icon">👨‍🍳</span><div><strong>Preparing</strong><small>Kitchen is cooking</small></div></div>
+        <div class="tracker-step active" id="ts3"><span class="ts-icon">🏍️</span><div><strong>On the Way</strong><small>Rider is heading to you</small></div></div>
+        <div class="tracker-step" id="ts4"><span class="ts-icon">🏠</span><div><strong>Delivered</strong><small>Enjoy your meal!</small></div></div>
+      </div>
+      <div class="tracker-eta">
+        <div class="eta-circle">
+          <div class="eta-num" id="etaNum">12</div>
+          <div class="eta-min">MIN</div>
+        </div>
+        <div>
+          <strong>Estimated Arrival</strong><br>
+          <small style="color:var(--muted)">Your rider is 1.2 km away</small>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="simulateTracking()"><span>▶ Simulate Tracking</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TESTIMONIALS ===================== -->
+<section id="reviews">
+  <div class="section-header">
+    <p class="section-tag reveal">Real People</p>
+    <h2 class="section-title reveal">What Our <span class="accent">Foodies</span> Say</h2>
+  </div>
+  <div class="reviews-carousel" id="reviewsCarousel">
+    <div class="reviews-track" id="reviewsTrack"></div>
+  </div>
+  <div class="carousel-controls">
+    <button class="carousel-btn" id="prevReview">←</button>
+    <div class="carousel-dots" id="reviewDots"></div>
+    <button class="carousel-btn" id="nextReview">→</button>
+  </div>
+</section>
+
+<!-- ===================== NEWSLETTER ===================== -->
+<section id="newsletter">
+  <div class="newsletter-inner reveal">
+    <div class="newsletter-text">
+      <p class="section-tag">Stay Updated</p>
+      <h2>Get Exclusive <span class="accent">Deals</span> in Your Inbox</h2>
+      <p style="color:var(--muted);margin-top:.8rem">No spam. Just juicy deals, new restaurant alerts, and food inspiration — weekly.</p>
+    </div>
+    <div class="newsletter-form">
+      <div class="input-group">
+        <input type="email" id="emailInput" placeholder="your@email.com"/>
+        <button class="btn-primary" onclick="subscribeNewsletter()"><span>Subscribe 🎯</span></button>
+      </div>
+      <small style="color:var(--muted)">Join 500k+ food lovers. Unsubscribe anytime.</small>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== APP DOWNLOAD ===================== -->
+<section id="download">
+  <div class="download-inner">
+    <div class="download-text reveal">
+      <p class="section-tag">Mobile First</p>
+      <h2 class="download-title">Download <span>QuickBite</span><br>Order Anywhere</h2>
+      <p style="color:var(--muted);max-width:440px;line-height:1.7;margin-top:1rem">
+        The fastest way to get food. Track live, reorder favorites, earn rewards. Available on iOS & Android — free forever.
+      </p>
+      <div class="store-btns">
+        <div class="store-btn" onclick="showToast('📱 Redirecting to App Store...')">
+          <span class="store-icon">🍎</span>
+          <div><div class="store-sub">Download on the</div><div class="store-name">App Store</div></div>
+        </div>
+        <div class="store-btn" onclick="showToast('🤖 Redirecting to Google Play...')">
+          <span class="store-icon">🤖</span>
+          <div><div class="store-sub">Get it on</div><div class="store-name">Google Play</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-mockup reveal" style="animation-delay:.2s">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-app-header">
+            <span>QuickBite</span><span>🛒</span>
+          </div>
+          <div class="phone-hero-img">🍕</div>
+          <div class="phone-dish-name">Margherita Supreme</div>
+          <div class="phone-dish-price">₹349</div>
+          <div class="phone-add-btn">Add to Cart +</div>
+          <div class="phone-tabs">
+            <span class="p-tab active">🏠</span>
+            <span class="p-tab">🔍</span>
+            <span class="p-tab">🛒</span>
+            <span class="p-tab">👤</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section id="contact">
+  <div class="section-header">
+    <p class="section-tag reveal">Get In Touch</p>
+    <h2 class="section-title reveal">We're Here to <span class="accent">Help</span></h2>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <div class="contact-card">
+        <span class="contact-icon">📞</span>
+        <h3>Call Us</h3>
+        <p>+91 98765 43210</p>
+        <small style="color:var(--muted)">Mon–Sun, 8am–11pm</small>
+      </div>
+      <div class="contact-card">
+        <span class="contact-icon">📧</span>
+        <h3>Email Us</h3>
+        <p>support@quickbite.in</p>
+        <small style="color:var(--muted)">Reply within 2 hours</small>
+      </div>
+      <div class="contact-card">
+        <span class="contact-icon">💬</span>
+        <h3>Live Chat</h3>
+        <p>Available 24/7</p>
+        <button class="btn-outline" style="margin-top:.8rem;font-size:.85rem" onclick="showToast('💬 Starting live chat...')">Start Chat</button>
+      </div>
+    </div>
+    <div class="contact-form-wrap reveal" style="animation-delay:.2s">
+      <form class="contact-form" onsubmit="submitContact(event)">
+        <h3 style="margin-bottom:1.5rem">Send a Message</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" placeholder="Your name" required/>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="your@email.com" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <select>
+            <option>Order Issue</option>
+            <option>Refund Request</option>
+            <option>Restaurant Partner</option>
+            <option>General Inquiry</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea placeholder="How can we help?" rows="4"></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;justify-content:center"><span>Send Message 📩</span></button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer id="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">Quick<span>Bite</span></div>
+      <p class="footer-tagline">India's #1 Premium Food Delivery Platform. Hot food, happy people.</p>
+      <div class="social-links">
+        <button class="social-btn" onclick="showToast('📘 Opening Facebook...')">fb</button>
+        <button class="social-btn" onclick="showToast('📸 Opening Instagram...')">ig</button>
+        <button class="social-btn" onclick="showToast('🐦 Opening Twitter...')">tw</button>
+        <button class="social-btn" onclick="showToast('▶️ Opening YouTube...')">yt</button>
+      </div>
+    </div>
+    <div class="footer-links-grid">
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#" onclick="showToast('📄 Loading About page...');return false">About Us</a>
+        <a href="#" onclick="showToast('💼 Loading Careers...');return false">Careers</a>
+        <a href="#" onclick="showToast('📰 Loading Blog...');return false">Blog</a>
+        <a href="#" onclick="showToast('📢 Loading Press...');return false">Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>For Partners</h4>
+        <a href="#" onclick="showToast('🍽️ Partner registration coming soon!');return false">Restaurant Partner</a>
+        <a href="#" onclick="showToast('🏍️ Rider signup coming soon!');return false">Become a Rider</a>
+        <a href="#" onclick="showToast('📊 Loading advertise page...');return false">Advertise</a>
+        <a href="#" onclick="showToast('🤝 Loading affiliate page...');return false">Affiliate</a>
+      </div>
+      <div class="footer-col">
+        <h4>Help</h4>
+        <a href="#contact">Contact</a>
+        <a href="#" onclick="showToast('❓ Loading FAQ...');return false">FAQ</a>
+        <a href="#" onclick="showToast('📜 Loading Privacy Policy...');return false">Privacy Policy</a>
+        <a href="#" onclick="showToast('📋 Loading Terms...');return false">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 QuickBite. All rights reserved.</p>
+    <div class="footer-dev">
+      Designed & Built with ❤️ by <strong>Dheeraj Singh</strong> · Software Engineer & Web Developer
+    </div>
+  </div>
+</footer>
+
+<!-- CREDIT MARQUEE -->
+<div class="credit-bar">
+  <span class="credit-track">
+    &nbsp;QUICKBITE — PREMIUM FOOD DELIVERY &nbsp;·&nbsp; <span class="highlight">DESIGNED BY DHEERAJ SINGH</span> &nbsp;·&nbsp; SOFTWARE ENGINEER &nbsp;·&nbsp; WEB DEVELOPER &nbsp;·&nbsp; QUICKBITE — PREMIUM FOOD DELIVERY &nbsp;·&nbsp; <span class="highlight">DESIGNED BY DHEERAJ SINGH</span> &nbsp;·&nbsp; SOFTWARE ENGINEER &nbsp;·&nbsp; WEB DEVELOPER &nbsp;·&nbsp; QUICKBITE — PREMIUM FOOD DELIVERY &nbsp;·&nbsp; <span class="highlight">DESIGNED BY DHEERAJ SINGH</span> &nbsp;·&nbsp; SOFTWARE ENGINEER &nbsp;·&nbsp; WEB DEVELOPER &nbsp;
+  </span>
+</div>
+
+<!-- VIDEO MODAL -->
+<div id="videoModal">
+  <div class="video-modal-inner">
+    <button id="videoClose">✕ Close</button>
+    <div class="video-placeholder">
+      <div class="play-animation">▶</div>
+      <h3>QuickBite — How It Works</h3>
+      <p>In a real deployment, a YouTube/Vimeo embed would load here.</p>
+      <div class="fake-video-progress">
+        <div class="fake-progress-bar" id="fakeProgress"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM DETAIL MODAL -->
+<div id="itemModal">
+  <div class="item-modal-inner" id="itemModalInner">
+    <button class="item-modal-close" id="itemModalClose">✕</button>
+    <div class="item-modal-emoji" id="modalEmoji"></div>
+    <div class="item-modal-body">
+      <div class="item-modal-badge" id="modalBadge"></div>
+      <h2 id="modalName"></h2>
+      <p id="modalDesc"></p>
+      <div class="item-modal-meta">
+        <span id="modalCal">🔥 -- kcal</span>
+        <span id="modalTime">🕐 -- min</span>
+        <span id="modalRating">⭐ --</span>
+      </div>
+      <div class="item-modal-customise">
+        <h4>Choose Size</h4>
+        <div class="size-options" id="sizeOptions"></div>
+        <h4 style="margin-top:1.2rem">Add-ons</h4>
+        <div class="addon-options" id="addonOptions"></div>
+      </div>
+      <div class="item-modal-footer">
+        <div class="qty-control">
+          <button class="qty-btn" id="qtyMinus">−</button>
+          <span id="qtyNum">1</span>
+          <button class="qty-btn" id="qtyPlus">+</button>
+        </div>
+        <div class="item-modal-price" id="modalPrice"></div>
+        <button class="btn-primary" id="modalAddBtn"><span>Add to Cart 🛒</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
